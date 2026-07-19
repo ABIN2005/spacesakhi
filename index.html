@@ -1,0 +1,978 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spice Sakhi - AI Digital Financial Literacy Assistant</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#050D1A',
+              navy: '#0B1528',
+              card: '#111E35',
+              orange: '#FF5A00',
+              orangeAccent: '#EA580C',
+              green: '#10B981',
+              greenDark: '#047857',
+              red: '#EF4444',
+              redDark: '#B91C1C',
+              slate: '#64748B',
+              border: '#1E2F4D',
+              highlight: '#FFF2EB'
+            }
+          },
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="font-inter text-slate-200 antialiased bg-brand-dark min-h-screen flex flex-col">
+  <!-- Full-screen Canvas Confetti overlay -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full hidden"></canvas>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 border-b border-brand-border bg-brand-navy/95 backdrop-blur-md px-4 py-3 lg:px-8">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Logo Icon -->
+        <div
+          class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-orange to-red-500 flex items-center justify-center shadow-lg shadow-brand-orange/20">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-outfit font-extrabold text-xl tracking-tight text-white">Spice<span
+                class="text-brand-orange">Sakhi</span></span>
+            <span
+              class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-orange/15 text-brand-orange border border-brand-orange/30 tracking-widest uppercase">AI
+              Assistant</span>
+          </div>
+          <p class="text-[11px] text-brand-slate font-medium hidden sm:block" data-i18n="tagline">Empowering Rural
+            Independence in Digital Banking</p>
+        </div>
+      </div>
+
+      <!-- Settings, A11y & Language Panel -->
+      <div class="flex items-center gap-4">
+        <!-- Accessibility Controls -->
+        <div class="flex items-center gap-1.5 border-r border-brand-border/60 pr-4">
+          <button onclick="toggleAccessibility('contrast')" id="btnA11yContrast"
+            class="w-8 h-8 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center justify-center"
+            title="High Contrast Mode">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+          </button>
+          <button onclick="toggleAccessibility('text')" id="btnA11yText"
+            class="w-8 h-8 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center justify-center"
+            title="Large Text Mode">
+            <i data-lucide="type" class="w-4 h-4"></i>
+          </button>
+          <button onclick="toggleAccessibility('motion')" id="btnA11yMotion"
+            class="w-8 h-8 rounded-lg bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center justify-center"
+            title="Reduced Motion">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="flex items-center gap-2">
+          <label for="langSelect"
+            class="text-xs text-brand-slate font-semibold hidden md:inline-flex items-center gap-1.5">
+            <i data-lucide="languages" class="w-3.5 h-3.5"></i> <span data-i18n="selectLanguage">Choose Language:</span>
+          </label>
+          <div class="relative">
+            <select id="langSelect" onchange="changeLanguage(this.value)"
+              class="appearance-none bg-brand-card border border-brand-border text-white text-xs font-semibold px-4 py-2 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/50 transition-all cursor-pointer">
+              <option value="en">English (US)</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="or">ଓଡ଼ିଆ (Odia)</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white">
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow p-4 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+    <!-- HERO SECTION & METRICS TRACKER -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- HERO COPY CARD -->
+      <div
+        class="lg:col-span-7 rounded-2xl bg-gradient-to-br from-brand-navy to-brand-dark border border-brand-border p-6 lg:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+        <!-- Accent Glow background decoration -->
+        <div class="absolute -top-32 -right-32 w-64 h-64 bg-brand-orange/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+        <div class="absolute -bottom-32 -left-32 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none">
+        </div>
+
+        <div class="space-y-4 relative z-10">
+          <div
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-orange/10 text-brand-orange border border-brand-orange/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-orange animate-pulse"></span>
+            <span data-i18n="heroBadge">Spice Money Innovation Lab</span>
+          </div>
+          <h1 class="text-3xl lg:text-4xl font-outfit font-extrabold leading-tight text-white" id="heroTitle"
+            data-i18n="heroTitle">
+            Enhancing Independent Banking for Rural India
+          </h1>
+          <p class="text-slate-400 text-sm lg:text-base leading-relaxed" id="heroText" data-i18n="heroText">
+            Spice Money Adhikaris do incredible work helping rural customers transact daily. However, fear of online
+            scams, lack of visual prompts, and technology anxiety hold customers back from banking independently.
+          </p>
+          <div class="p-4 rounded-xl bg-brand-dark/50 border border-brand-border flex items-start gap-3">
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 text-blue-400 mt-0.5">
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white tracking-wide uppercase" data-i18n="heroFocusTitle">Our Core Focus
+              </h4>
+              <p class="text-xs text-slate-400 mt-1" data-i18n="heroFocusDesc">
+                This prototype simulates how an AI voice-guided tutor (embedded in WhatsApp, voice portals, or apps)
+                teaches safe UPI PIN handling, balance checking, and scam detection step-by-step.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-4 pt-4 border-t border-brand-border/60 relative z-10">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-orange"></span>
+            <span class="text-xs text-slate-300 font-semibold" data-i18n="legendVoice">Interactive Voice Guided</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-green"></span>
+            <span class="text-xs text-slate-300 font-semibold" data-i18n="legendSimulator">Simulated Safe ATM
+              Terminal</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+            <span class="text-xs text-slate-300 font-semibold" data-i18n="legendFeedback">Real-Time Metrics
+              Feedback</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- gamified METRICS TRACKER -->
+      <div
+        class="lg:col-span-5 rounded-2xl bg-brand-card border border-brand-border p-6 flex flex-col justify-between shadow-2xl relative">
+        <div class="flex items-center justify-between mb-4 border-b border-brand-border/60 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-brand-orange"></i>
+            <h3 class="font-outfit font-bold text-lg text-white" data-i18n="metricsTitle">My Progress & Impact Metrics
+            </h3>
+          </div>
+          <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400" data-i18n="metricsLive">Live
+            Feedback</span>
+        </div>
+
+        <!-- Metric Details -->
+        <div class="space-y-5 flex-grow flex flex-col justify-center">
+          <!-- Confidence SVG Circle Gauge -->
+          <div class="flex items-center gap-6">
+            <div class="relative w-24 h-24 flex items-center justify-center flex-shrink-0">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle cx="48" cy="48" r="40" stroke="rgba(30, 47, 77, 0.8)" stroke-width="8" fill="transparent" />
+                <circle id="confidenceCircle" cx="48" cy="48" r="40" stroke="#FF5A00" stroke-width="8"
+                  stroke-dasharray="251" stroke-dashoffset="125" stroke-linecap="round" fill="transparent"
+                  class="transition-all duration-700 ease-out" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="confidenceText" class="font-outfit font-extrabold text-xl text-white">50%</span>
+                <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold"
+                  data-i18n="confidenceLabel">Confidence</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-bold text-sm text-white" data-i18n="confidenceTitle">Independent Competency Score</h4>
+              <p class="text-xs text-slate-400 leading-normal" data-i18n="confidenceDesc">Complete guided practice
+                modules and solve safety checks on this page to boost your score to 100%.</p>
+            </div>
+          </div>
+
+          <!-- Module Tracker -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold text-slate-300">
+              <span data-i18n="modulesCompleted">Modules Completed</span>
+              <span id="modulesRatio">1 / 4</span>
+            </div>
+            <div class="h-2.5 w-full bg-brand-dark border border-brand-border rounded-full overflow-hidden">
+              <div id="moduleProgressBar"
+                class="h-full bg-gradient-to-r from-brand-orange to-brand-green w-1/4 transition-all duration-500 rounded-full">
+              </div>
+            </div>
+          </div>
+
+          <!-- Adhikari dependency index -->
+          <div class="p-3.5 rounded-xl bg-brand-dark/50 border border-brand-border/60">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-xs font-semibold text-slate-400" data-i18n="adhikariDependency">Agent (Adhikari)
+                Dependency Indicator</span>
+              <span id="dependencyBadge"
+                class="px-2 py-0.5 text-[9px] font-extrabold bg-brand-red/10 text-brand-red border border-brand-red/30 rounded uppercase tracking-wider">High
+                (85%)</span>
+            </div>
+            <div class="h-2 w-full bg-brand-dark rounded-full overflow-hidden relative">
+              <div id="dependencyProgressBar"
+                class="h-full bg-brand-red w-[85%] transition-all duration-700 ease-out rounded-full"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1.5 italic" data-i18n="dependencyTip">Goal: Lower this bar by
+              gaining the confidence to perform digital banking transactions yourself.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MAIN INTERACTIVE GRID -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+
+      <!-- COLUMN 1: SMARTPHONE FRAME (AI FINANCIAL ASSISTANT CHAT) -->
+      <div class="lg:col-span-1 rounded-2xl flex flex-col items-center">
+        <!-- Interactive Module Label -->
+        <div class="w-full text-left mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold text-brand-orange uppercase tracking-wider" data-i18n="col1Label">Module 1:
+            Voice AI Guide</span>
+          <span
+            class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-green/10 text-brand-green border border-brand-green/20 uppercase tracking-widest"
+            data-i18n="statusActive">Interactive</span>
+        </div>
+
+        <!-- CSS Smartphone Mockup -->
+        <div
+          class="w-full max-w-[340px] aspect-[9/19] rounded-[40px] bg-brand-navy border-[8px] border-slate-700 shadow-2xl flex flex-col overflow-hidden relative ring-1 ring-slate-800">
+          <!-- Smartphone Notch/Speaker -->
+          <div class="w-full h-6 bg-slate-700 absolute top-0 inset-x-0 flex justify-center items-center z-20">
+            <div class="w-20 h-3.5 bg-slate-900 rounded-b-xl flex justify-center items-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-800 mr-2"></span>
+              <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
+            </div>
+          </div>
+
+          <!-- Smartphone Screen Viewport -->
+          <div class="flex-grow flex flex-col pt-6 bg-brand-dark/95 relative overflow-hidden">
+
+            <!-- Smartphone Viewport Tabs -->
+            <div class="flex border-b border-brand-border bg-brand-navy/90 text-xs font-semibold relative z-10">
+              <button onclick="switchSmartphoneTab('chat')" id="tabBtnChat"
+                class="flex-1 py-2.5 text-center border-b-2 border-brand-orange text-brand-orange hover:text-white transition-all cursor-pointer"
+                data-i18n="tabChat">AI Sakhi</button>
+              <button onclick="switchSmartphoneTab('academy')" id="tabBtnAcademy"
+                class="flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-400 hover:text-white transition-all cursor-pointer"
+                data-i18n="tabAcademy">Academy</button>
+              <button onclick="switchSmartphoneTab('quiz')" id="tabBtnQuiz"
+                class="flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-400 hover:text-white transition-all cursor-pointer"
+                data-i18n="tabQuiz">Quiz Game</button>
+            </div>
+
+            <!-- TAB 1: CONVERSATIONAL AI CHAT -->
+            <div id="chatTabContent" class="flex-grow flex flex-col overflow-hidden">
+              <!-- Chat Header & Voice Toolbar -->
+              <div
+                class="p-2.5 bg-brand-navy border-b border-brand-border flex items-center justify-between relative z-10">
+                <div class="flex items-center gap-1.5">
+                  <div
+                    class="w-7 h-7 rounded-full bg-gradient-to-tr from-brand-orange to-red-500 flex items-center justify-center font-bold text-white text-xs shadow-md">
+                    SA
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold text-white leading-none">Spice Sakhi (AI)</h4>
+                    <span class="flex items-center gap-1 text-[9px] text-brand-green font-medium mt-0.5">
+                      <span class="w-1 h-1 rounded-full bg-brand-green animate-ping"></span>
+                      <span data-i18n="chatOnline">Online & Speaking</span>
+                    </span>
+                  </div>
+                </div>
+                <!-- Voice Controls -->
+                <div class="flex items-center gap-1">
+                  <button onclick="adjustSpeechSpeed('slower')"
+                    class="w-6 h-6 rounded bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 flex items-center justify-center text-slate-400 hover:text-white transition-all cursor-pointer"
+                    title="Speak Slower">
+                    <i data-lucide="turtle" class="w-3 h-3"></i>
+                  </button>
+                  <button onclick="adjustSpeechSpeed('faster')"
+                    class="w-6 h-6 rounded bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 flex items-center justify-center text-slate-400 hover:text-white transition-all cursor-pointer"
+                    title="Speak Faster">
+                    <i data-lucide="rabbit" class="w-3 h-3"></i>
+                  </button>
+                  <button onclick="stopSpeaking()"
+                    class="w-6 h-6 rounded bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 flex items-center justify-center text-slate-400 hover:text-white transition-all cursor-pointer"
+                    title="Stop Speaking">
+                    <i data-lucide="volume-x" class="w-3 h-3"></i>
+                  </button>
+                  <button onclick="repeatSpeaking()"
+                    class="w-6 h-6 rounded bg-brand-card hover:bg-slate-800 border border-brand-border hover:border-brand-orange/40 flex items-center justify-center text-slate-400 hover:text-white transition-all cursor-pointer"
+                    title="Repeat Dialogue">
+                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Chat Content (Dynamic Scrollable Area) -->
+              <div id="chatMessageArea" aria-live="polite"
+                class="flex-grow p-3 overflow-y-auto no-scrollbar space-y-3 text-xs flex flex-col justify-end">
+                <!-- Dynamically populated messages in JS -->
+              </div>
+
+              <!-- Assistant Speaking Animation Overlay (Jumping Bars) -->
+              <div id="speakingWaves"
+                class="absolute bottom-24 left-1/2 -translate-x-1/2 bg-brand-navy/90 border border-brand-border py-2 px-4 rounded-full flex items-center gap-1.5 hidden shadow-lg shadow-black/40 z-20">
+                <span class="text-[9px] font-bold text-slate-300 tracking-wide mr-1"
+                  data-i18n="speakingLabel">Speaking...</span>
+                <span class="w-0.5 h-3 bg-brand-orange rounded-full bar-1"></span>
+                <span class="w-0.5 h-5 bg-brand-orange rounded-full bar-2"></span>
+                <span class="w-0.5 h-4 bg-brand-orange rounded-full bar-3"></span>
+                <span class="w-0.5 h-6 bg-brand-orange rounded-full bar-4"></span>
+                <span class="w-0.5 h-2 bg-brand-orange rounded-full bar-5"></span>
+              </div>
+
+              <!-- Conversational Text Input Form -->
+              <div class="p-2 border-t border-brand-border bg-brand-navy relative z-10">
+                <form id="chatForm" onsubmit="handleChatSubmit(event)" class="flex gap-1.5">
+                  <input type="text" id="chatInput" placeholder="Type your doubt here..."
+                    class="flex-1 bg-brand-card border border-brand-border rounded-lg text-xs text-white px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-brand-orange transition-all placeholder-slate-500">
+                  <button type="submit"
+                    class="w-8 h-8 rounded-lg bg-brand-orange hover:bg-brand-orangeAccent flex items-center justify-center text-white transition-all cursor-pointer">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Guided Quick Actions Box (Preserved & Styled) -->
+              <div class="p-2 border-t border-brand-border bg-brand-navy/90 relative z-10 flex flex-col gap-1">
+                <div class="text-[9px] text-brand-slate font-bold uppercase tracking-wider px-1"
+                  data-i18n="chatGuidedLessons">Choose a Guided Lesson:</div>
+                <div class="grid grid-cols-2 gap-1 text-[10px]">
+                  <button onclick="startChatLesson('balance')" id="btnLessonBalance"
+                    class="bg-brand-card hover:bg-slate-800 border border-brand-border text-slate-300 py-1.5 px-2 rounded-lg text-left flex items-center justify-between transition-all cursor-pointer font-medium">
+                    <span class="truncate" data-i18n="lessonCheckBalance">How to Check Balance</span>
+                    <i data-lucide="chevron-right" class="w-3 h-3 text-brand-slate flex-shrink-0 ml-1"></i>
+                  </button>
+                  <button onclick="startChatLesson('upi')" id="btnLessonUpi"
+                    class="bg-brand-card hover:bg-slate-800 border border-brand-border text-slate-300 py-1.5 px-2 rounded-lg text-left flex items-center justify-between transition-all cursor-pointer font-medium">
+                    <span class="truncate" data-i18n="lessonSendPayment">Send UPI Safely</span>
+                    <i data-lucide="chevron-right" class="w-3 h-3 text-brand-slate flex-shrink-0 ml-1"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pulsing Mic Sound Button -->
+              <div
+                class="p-2 border-t border-brand-border bg-brand-card relative z-10 flex items-center justify-center">
+                <div class="relative flex items-center gap-2">
+                  <div class="relative">
+                    <div class="absolute -inset-1.5 bg-brand-orange/20 rounded-full pulse-ring-active" id="micPulse">
+                    </div>
+                    <button onclick="startVoiceRecognition()" id="micBtn"
+                      class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-orange to-red-500 hover:from-brand-orangeAccent hover:to-red-600 flex items-center justify-center text-white font-semibold transition-all relative z-10 shadow-lg cursor-pointer"
+                      title="Speak to Voice Assistant">
+                      <i data-lucide="mic" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <span id="speechIndicator"
+                    class="text-[9px] text-slate-400 font-bold uppercase tracking-wider hidden animate-pulse">Listening...</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: TUTOR ACADEMY -->
+            <div id="academyTabContent" class="flex-grow flex flex-col overflow-hidden hidden">
+              <!-- Lesson List View -->
+              <div id="lessonListView" class="flex-grow p-3 overflow-y-auto no-scrollbar space-y-2">
+                <div class="text-[10px] text-brand-slate font-bold uppercase tracking-wider mb-1">Guided Academy
+                  Lessons:</div>
+                <div id="academyLessonsList" class="space-y-1.5">
+                  <!-- Generated in JS -->
+                </div>
+              </div>
+
+              <!-- Active Lesson View -->
+              <div id="activeLessonView" class="flex-grow flex flex-col justify-between overflow-hidden p-3 hidden">
+                <!-- Progress Header -->
+                <div class="flex items-center justify-between border-b border-brand-border/60 pb-1.5">
+                  <h4 id="lessonTitle" class="font-bold text-white text-xs truncate max-w-[170px]">Checking Balance</h4>
+                  <span id="lessonStepProgress"
+                    class="text-[9px] font-bold text-brand-orange uppercase tracking-wider">Step 1 of 3</span>
+                </div>
+
+                <!-- Illustration Frame -->
+                <div id="lessonIllustration"
+                  class="flex-grow flex items-center justify-center p-2 rounded-xl bg-slate-900/60 border border-brand-border my-2 min-h-[100px] text-center select-none relative overflow-hidden">
+                  <!-- Vector HTML drawings go here -->
+                </div>
+
+                <!-- Description Box -->
+                <div id="lessonDescription"
+                  class="p-2.5 rounded-lg bg-brand-navy border border-brand-border text-[10.5px] text-slate-300 leading-normal mb-2 max-h-[80px] overflow-y-auto no-scrollbar">
+                  Tutorial loading...
+                </div>
+
+                <!-- Controls Grid -->
+                <div class="flex gap-2 border-t border-brand-border/60 pt-2 text-[11px]">
+                  <button onclick="prevLessonStep()" id="btnLessonPrev"
+                    class="flex-1 py-1.5 bg-brand-card hover:bg-slate-800 border border-brand-border text-white font-bold rounded-lg transition-all cursor-pointer text-center">
+                    Back
+                  </button>
+                  <button onclick="nextLessonStep()" id="btnLessonNext"
+                    class="flex-1 py-1.5 bg-brand-orange hover:bg-brand-orangeAccent text-white font-bold rounded-lg transition-all cursor-pointer text-center">
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: QUIZ ARENA -->
+            <div id="quizTabContent" class="flex-grow flex flex-col overflow-hidden hidden">
+              <!-- Start View -->
+              <div id="quizStartView" class="flex-grow p-4 flex flex-col justify-between text-center">
+                <div class="space-y-3 mt-4">
+                  <div
+                    class="w-12 h-12 rounded-full bg-brand-orange/10 border border-brand-orange/30 text-brand-orange flex items-center justify-center mx-auto">
+                    <i data-lucide="trophy" class="w-6 h-6"></i>
+                  </div>
+                  <h4 class="font-outfit font-extrabold text-white text-sm uppercase tracking-wider">Financial Literacy
+                    Quiz</h4>
+                  <p class="text-[10px] text-slate-400 leading-relaxed px-2">
+                    Test your digital banking safety! Answer questions under 15 seconds to gain XP points and secure a
+                    spot on the leaderboard!
+                  </p>
+                </div>
+
+                <button onclick="startQuizGame()"
+                  class="w-full py-2.5 bg-brand-orange hover:bg-brand-orangeAccent text-white font-bold rounded-xl transition-all cursor-pointer shadow-lg shadow-brand-orange/15 text-xs">
+                  Start Quiz
+                </button>
+              </div>
+
+              <!-- Play View -->
+              <div id="quizPlayView" class="flex-grow flex flex-col justify-between p-3 hidden">
+                <!-- Header with Score & Timer -->
+                <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                  <span id="quizActiveCategory"
+                    class="px-2 py-0.5 rounded bg-brand-card border border-brand-border text-slate-300 uppercase">General</span>
+                  <span id="quizActiveScore" class="text-brand-orange">Score: 0</span>
+                </div>
+
+                <!-- Timer bar -->
+                <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1.5 relative">
+                  <div id="quizTimerBar"
+                    class="h-full bg-brand-orange w-full transition-all duration-100 ease-linear rounded-full"></div>
+                </div>
+
+                <!-- Question -->
+                <div id="quizActiveQuestion" class="my-3 font-semibold text-white text-xs leading-normal min-h-[50px]">
+                  Question text here
+                </div>
+
+                <!-- Options Box -->
+                <div id="quizActiveOptions" class="space-y-1.5">
+                  <!-- Option Buttons -->
+                </div>
+              </div>
+
+              <!-- Leaderboard / Result View -->
+              <div id="quizResultView"
+                class="flex-grow flex flex-col justify-between p-3 overflow-y-auto no-scrollbar hidden">
+                <div class="text-center space-y-1 mt-1">
+                  <h4 class="font-outfit font-extrabold text-brand-green text-sm uppercase tracking-wider">Quiz
+                    Finished!</h4>
+                  <p id="quizFinalScore" class="text-xs text-white">Your Score: <span
+                      class="font-bold text-brand-orange" id="finalScoreVal">80</span></p>
+                  <p id="quizXpEarned" class="text-[9px] text-slate-400">+100 XP Earned</p>
+                </div>
+
+                <!-- Name submission form -->
+                <div id="quizLeaderboardForm"
+                  class="my-2 p-2 bg-slate-900/60 border border-brand-border rounded-xl space-y-1.5">
+                  <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Enter Name for
+                    Leaderboard:</label>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="quizPlayerNameInput" placeholder="Your Name"
+                      class="flex-1 bg-brand-card border border-brand-border rounded-lg text-xs text-white px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-brand-orange transition-all">
+                    <button onclick="submitQuizScore()"
+                      class="px-3 bg-brand-green hover:bg-brand-greenDark text-white font-bold text-[10px] rounded-lg transition-all cursor-pointer">
+                      Save
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Leaderboard List -->
+                <div class="mt-2 space-y-1">
+                  <div class="text-[9px] uppercase font-bold text-slate-500 tracking-wider">Top Learners Leaderboard:
+                  </div>
+                  <div id="quizLeaderboardList" class="space-y-1 text-[10px]">
+                    <!-- Leaderboard Rows -->
+                  </div>
+                </div>
+
+                <button onclick="resetQuizView()"
+                  class="w-full mt-3 py-2 bg-brand-card hover:bg-slate-800 border border-brand-border text-white text-xs font-bold rounded-lg transition-all cursor-pointer">
+                  Play Again
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: RISK-FREE TRANSACTION SANDBOX -->
+      <div class="lg:col-span-1 flex flex-col items-center">
+        <!-- Interactive Module Label -->
+        <div class="w-full text-left mb-2 flex items-center justify-between">
+          <span class="text-xs font-bold text-brand-green uppercase tracking-wider" id="col2LabelText"
+            data-i18n="col2Label">Risk-Free Transaction Sandbox</span>
+          <span
+            class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-green/10 text-brand-green border border-brand-green/20 uppercase tracking-widest"
+            data-i18n="statusPractice">Safe Sandbox</span>
+        </div>
+
+        <!-- Simulated Smartphone/ATM Mockup Frame -->
+        <div
+          class="w-full max-w-[340px] aspect-[9/19] rounded-[40px] bg-slate-900 border-[8px] border-slate-700 shadow-2xl flex flex-col overflow-hidden relative ring-1 ring-slate-800">
+
+          <!-- Device Notch -->
+          <div class="w-full h-6 bg-slate-700 absolute top-0 inset-x-0 flex justify-center items-center z-20">
+            <div class="w-20 h-3.5 bg-slate-900 rounded-b-xl flex justify-center items-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-800 mr-2"></span>
+              <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
+            </div>
+          </div>
+
+          <!-- Device Screen Viewport -->
+          <div class="flex-grow flex flex-col pt-6 bg-slate-950 relative overflow-hidden text-xs">
+
+            <!-- Terminal Header -->
+            <div class="p-3 bg-brand-navy border-b border-brand-border flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-brand-green"></i>
+                <span class="font-outfit font-extrabold text-[11px] text-white uppercase tracking-wider"
+                  id="sandboxCardTitle" data-i18n="sandboxTitle">SafePay Sandbox Terminal</span>
+              </div>
+              <span
+                class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-brand-green/15 text-brand-green border border-brand-green/30 tracking-widest uppercase"
+                data-i18n="sandboxSandbox">Practice</span>
+            </div>
+
+            <!-- DYNAMIC SCREEN CONTENT -->
+            <div id="sandboxScreen" class="flex-grow p-4 flex flex-col justify-between overflow-y-auto no-scrollbar">
+              <!-- Populated dynamically via JS state machine -->
+            </div>
+
+            <!-- VIRTUAL KEYPAD -->
+            <div id="sandboxKeypad"
+              class="bg-slate-900 border-t border-brand-border p-3 grid grid-cols-3 gap-2 select-none">
+              <button onclick="pressKey(1)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">1</button>
+              <button onclick="pressKey(2)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">2</button>
+              <button onclick="pressKey(3)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">3</button>
+
+              <button onclick="pressKey(4)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">4</button>
+              <button onclick="pressKey(5)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">5</button>
+              <button onclick="pressKey(6)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">6</button>
+
+              <button onclick="pressKey(7)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">7</button>
+              <button onclick="pressKey(8)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">8</button>
+              <button onclick="pressKey(9)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">9</button>
+
+              <button onclick="pressKey('CLEAR')"
+                class="py-2.5 bg-brand-red/10 border border-brand-red/30 rounded-lg text-brand-red font-bold text-[10px] uppercase flex items-center justify-center transition-all cursor-pointer">Clear</button>
+              <button onclick="pressKey(0)"
+                class="py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border rounded-lg text-white font-bold text-sm transition-all focus:outline-none cursor-pointer">0</button>
+              <button onclick="pressKey('SUBMIT')"
+                class="py-2.5 bg-brand-green/20 border border-brand-green/40 rounded-lg text-brand-green font-bold text-sm flex items-center justify-center transition-all cursor-pointer">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: FRAUD PREVENTION HUB -->
+      <div class="lg:col-span-1 space-y-6 flex flex-col justify-start">
+
+        <!-- Interactive Module Label -->
+        <div class="w-full text-left flex items-center justify-between">
+          <span class="text-xs font-bold text-brand-orange uppercase tracking-wider" data-i18n="col3Label">Module 3:
+            Fraud security hub</span>
+          <span
+            class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-green/10 text-brand-green border border-brand-green/20 uppercase tracking-widest"
+            data-i18n="statusInteractive">Safety Check</span>
+        </div>
+
+        <!-- Call Simulator Launcher Card -->
+        <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-4 shadow-xl">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-red/10 border border-brand-red/30 flex items-center justify-center text-brand-red">
+              <i data-lucide="phone-call" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm text-white" data-i18n="callSimTitle">Phishing Call Simulator</h4>
+              <p class="text-xs text-slate-400" data-i18n="callSimDesc">Simulate a scam call and test your
+                decision-making.</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="scamScenarioSelect"
+              class="text-[10px] text-brand-slate font-bold uppercase tracking-wider block">Choose Scam
+              Scenario:</label>
+            <div class="relative">
+              <select id="scamScenarioSelect"
+                class="w-full appearance-none bg-brand-navy border border-brand-border text-xs text-white px-3 py-2 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange/50 transition-all cursor-pointer">
+                <option value="kyc" data-i18n="scamFakeKyc">Fake KYC Alert</option>
+                <option value="lottery" data-i18n="scamLottery">Lottery Winnings</option>
+                <option value="electricity" data-i18n="scamElectricity">Electricity Due</option>
+                <option value="courier" data-i18n="scamCourier">Seized Package</option>
+                <option value="verification" data-i18n="scamVerification">Urgent Verification</option>
+                <option value="refund" data-i18n="scamRefund">Tax Refund Claim</option>
+                <option value="pan" data-i18n="scamPan">PAN Verification</option>
+                <option value="sim" data-i18n="scamSim">SIM Upgrade Offer</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="initiatePhishingCall()"
+            class="w-full py-2.5 bg-brand-red border border-brand-red hover:bg-brand-redDark text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-brand-red/10">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+            </span>
+            <span data-i18n="btnStartCall">Launch Scam Call Simulator</span>
+          </button>
+        </div>
+
+        <!-- Achievements & Badges Card -->
+        <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-3.5 shadow-xl">
+          <h4 class="font-outfit font-bold text-sm text-white flex items-center gap-2">
+            <i data-lucide="award" class="w-4 h-4 text-brand-orange"></i>
+            <span data-i18n="achievementsTitle">Badges & XP Level</span>
+          </h4>
+          <!-- XP & Level display -->
+          <div class="flex justify-between items-center text-[11px] font-bold">
+            <span class="text-slate-300">Level <span id="levelLabel">1</span></span>
+            <span class="text-brand-orange"><span id="xpLabel">0</span> / <span id="nextLevelXpLabel">200</span>
+              XP</span>
+          </div>
+          <!-- XP Progress bar -->
+          <div class="h-2 w-full bg-brand-dark border border-brand-border rounded-full overflow-hidden">
+            <div id="xpProgressBar"
+              class="h-full bg-gradient-to-r from-brand-orange to-brand-green w-0 transition-all duration-500 rounded-full">
+            </div>
+          </div>
+          <!-- Badges List -->
+          <div class="grid grid-cols-5 gap-2 pt-1.5" id="badgeContainer">
+            <!-- Rendered in JS -->
+          </div>
+        </div>
+
+        <!-- Analytics Dashboard Card -->
+        <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-3.5 shadow-xl">
+          <h4 class="font-outfit font-bold text-sm text-white flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-brand-orange"></i>
+            <span data-i18n="analyticsTitle">Performance Analytics</span>
+          </h4>
+          <!-- Metrics Grid -->
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-2 bg-brand-dark/50 border border-brand-border/60 rounded-xl">
+              <div class="text-[9px] uppercase font-bold text-slate-500" data-i18n="analyticsTime">Learning Time</div>
+              <div id="analyticsTimeVal" class="text-[11px] font-extrabold text-white mt-0.5">0m 0s</div>
+            </div>
+            <div class="p-2 bg-brand-dark/50 border border-brand-border/60 rounded-xl">
+              <div class="text-[9px] uppercase font-bold text-slate-500" data-i18n="analyticsPractices">Practices Done
+              </div>
+              <div id="analyticsPracticesVal" class="text-[11px] font-extrabold text-white mt-0.5">0</div>
+            </div>
+            <div class="p-2 bg-brand-dark/50 border border-brand-border/60 rounded-xl">
+              <div class="text-[9px] uppercase font-bold text-slate-500" data-i18n="analyticsFrauds">Frauds Spot</div>
+              <div id="analyticsFraudsVal" class="text-[11px] font-extrabold text-white mt-0.5">0</div>
+            </div>
+            <div class="p-2 bg-brand-dark/50 border border-brand-border/60 rounded-xl">
+              <div class="text-[9px] uppercase font-bold text-slate-500" data-i18n="analyticsSuccess">Success Rate</div>
+              <div id="analyticsSuccessVal" class="text-[11px] font-extrabold text-brand-green mt-0.5">100%</div>
+            </div>
+          </div>
+          <!-- Canvas Graph -->
+          <div
+            class="w-full h-24 rounded-xl bg-brand-dark/40 border border-brand-border flex items-center justify-center p-1.5 relative overflow-hidden select-none">
+            <canvas id="analyticsChart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- Security DOs & DONTs Checklist -->
+        <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-4 shadow-xl flex-grow">
+          <h4 class="font-outfit font-bold text-base text-white flex items-center gap-2" data-i18n="dosTitle">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-brand-orange"></i> Do's and Don'ts Checklist
+          </h4>
+
+          <div class="space-y-3.5">
+            <!-- DO 1 -->
+            <div class="flex gap-2.5">
+              <span
+                class="w-5 h-5 rounded-full bg-brand-green/10 border border-brand-green/30 text-brand-green flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <div>
+                <h5 class="text-xs font-bold text-white" data-i18n="do1Title">Hide PIN Input</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-normal" data-i18n="do1Desc">Block the keypad view
+                  when entering your UPI or ATM PIN in public spaces.</p>
+              </div>
+            </div>
+
+            <!-- DO 2 -->
+            <div class="flex gap-2.5">
+              <span
+                class="w-5 h-5 rounded-full bg-brand-green/10 border border-brand-green/30 text-brand-green flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <div>
+                <h5 class="text-xs font-bold text-white" data-i18n="do2Title">Call National Helpline (1930)</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-normal" data-i18n="do2Desc">If fraud occurs, dial
+                  1930 within the first 24 hours to block lost funds.</p>
+              </div>
+            </div>
+
+            <div class="border-t border-brand-border/60 my-2"></div>
+
+            <!-- DONT 1 -->
+            <div class="flex gap-2.5">
+              <span
+                class="w-5 h-5 rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </span>
+              <div>
+                <h5 class="text-xs font-bold text-white" data-i18n="dont1Title">Never Share OTP on Call</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-normal" data-i18n="dont1Desc">No banking officer or
+                  Spice Adhikari will ever request your OTP on a call.</p>
+              </div>
+            </div>
+
+            <!-- DONT 2 -->
+            <div class="flex gap-2.5">
+              <span
+                class="w-5 h-5 rounded-full bg-brand-red/10 border border-brand-red/30 text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </span>
+              <div>
+                <h5 class="text-xs font-bold text-white" data-i18n="dont2Title">No QR Scans to Receive Funds</h5>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-normal" data-i18n="dont2Desc">QR codes are scanning
+                  tools used ONLY to send money, not to receive money.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-brand-border bg-brand-navy p-6 text-center text-xs text-brand-slate">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <p data-i18n="footerText">© 2026 Spice Money Digital Literacy Innovation Portal. Developed for enhancing banking
+        confidence.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-brand-orange transition-colors" data-i18n="footerPolicy">Privacy Policy</a>
+        <a href="#" class="hover:text-brand-orange transition-colors" data-i18n="footerTerms">Terms of Practice</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DYNAMIC PHONE CALL SIMULATION INTERACTIVE DIALER (MODAL) -->
+  <div id="callOverlay"
+    class="fixed inset-0 z-50 bg-brand-dark/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div id="callCard"
+      class="w-full max-w-sm rounded-[32px] bg-gradient-to-b from-brand-navy to-brand-dark border border-brand-border p-6 text-center relative shadow-2xl phone-ring-active">
+
+      <!-- Top Call Type indicator -->
+      <div
+        class="flex items-center justify-center gap-1.5 text-brand-red text-xs font-bold uppercase tracking-wider mb-8">
+        <span class="w-2 h-2 rounded-full bg-brand-red animate-ping"></span>
+        <span data-i18n="callSimIncoming">Incoming Call Alert</span>
+      </div>
+
+      <!-- Caller Avatar icon -->
+      <div
+        class="w-24 h-24 rounded-full bg-brand-red/10 border-2 border-brand-red/30 mx-auto flex items-center justify-center text-brand-red shadow-lg shadow-brand-red/10 mb-6">
+        <i data-lucide="phone-off" class="w-12 h-12"></i>
+      </div>
+
+      <!-- Caller Details -->
+      <div class="space-y-1 mb-8">
+        <h3 id="callerIdName" class="font-outfit font-extrabold text-2xl text-white tracking-wide"
+          data-i18n="callerName">⚠️ GOVERNMENT SUBSIDY HELPLINE</h3>
+        <p class="text-xs text-brand-slate font-semibold" data-i18n="callerVerified">Potential Spam Call Alert</p>
+      </div>
+
+      <!-- Screen dialogue status -->
+      <div id="callDialogBox"
+        class="min-h-[80px] p-3 rounded-xl bg-brand-dark border border-brand-border text-xs text-slate-300 leading-relaxed mb-8 flex items-center justify-center">
+        <span data-i18n="callRinging">Ringing... Would you like to accept the call or decline?</span>
+      </div>
+
+      <!-- ACTION BUTTONS GRID -->
+      <div id="callActionsGrid" class="grid grid-cols-2 gap-4">
+        <!-- Decline -->
+        <button onclick="handleCallResponse('decline')"
+          class="w-full py-3 bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-brand-red/20 cursor-pointer">
+          <i data-lucide="phone-off" class="w-4 h-4"></i>
+          <span data-i18n="btnDecline">Decline</span>
+        </button>
+
+        <!-- Accept -->
+        <button onclick="handleCallResponse('accept')"
+          class="w-full py-3 bg-brand-green hover:bg-brand-greenDark text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-brand-green/20 cursor-pointer">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span data-i18n="btnAccept">Accept</span>
+        </button>
+      </div>
+
+      <!-- DECISION BRANCH ACTION BUTTONS GRID (Hidden by default, shown after accept) -->
+      <div id="callDecisionGrid" class="grid grid-cols-1 gap-2.5 hidden">
+        <!-- Choose Option A: Send OTP -->
+        <button onclick="handleCallOption('giveOtp')"
+          class="w-full py-3 px-4 bg-brand-card hover:bg-slate-800 border border-brand-red/40 hover:border-brand-red text-slate-200 font-bold text-xs rounded-xl text-left flex items-start gap-3 transition-all cursor-pointer">
+          <span
+            class="w-5 h-5 rounded-full bg-brand-red/15 text-brand-red flex items-center justify-center flex-shrink-0 mt-0.5">A</span>
+          <div>
+            <h5 class="text-white font-bold" data-i18n="callOpt1Title">Verify & Share OTP</h5>
+            <p class="text-[10px] text-slate-400 mt-0.5 font-normal" data-i18n="callOpt1Desc">Tell the caller the OTP
+              code sent to your phone to save your account.</p>
+          </div>
+        </button>
+
+        <!-- Choose Option B: Hang up and block -->
+        <button onclick="handleCallOption('blockCaller')"
+          class="w-full py-3 px-4 bg-brand-card hover:bg-slate-800 border border-brand-green/40 hover:border-brand-green text-slate-200 font-bold text-xs rounded-xl text-left flex items-start gap-3 transition-all cursor-pointer">
+          <span
+            class="w-5 h-5 rounded-full bg-brand-green/15 text-brand-green flex items-center justify-center flex-shrink-0 mt-0.5">B</span>
+          <div>
+            <h5 class="text-white font-bold" data-i18n="callOpt2Title">Hang Up & Block Caller</h5>
+            <p class="text-[10px] text-slate-400 mt-0.5 font-normal" data-i18n="callOpt2Desc">Immediately hang up the
+              phone call and mark the caller as a scam spammer.</p>
+            <!-- DISMISS BUTTON (Hidden by default, shown in final screens) -->
+            <button id="callDismissBtn" onclick="closePhishingCall()"
+              class="w-full py-2.5 bg-brand-card hover:bg-slate-800 border border-brand-border text-white font-bold text-xs rounded-xl transition-all hidden cursor-pointer"
+              data-i18n="btnDismissCall">
+              Return to Dashboard
+            </button>
+
+          </div>
+      </div>
+
+      <!-- JAVASCRIPT SYSTEM INSTRUCTIONS -->
+      <script src="app.js?v=2"></script>
+</body>
+
+</html>� ସବସିଡି ବିଭାଗରୁ କହୁଛି । ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ତୁରନ୍ତ ବ୍ଲକ୍ ହେବାକୁ ଯାଉଛି । ଏଥିରୁ ବଞ୍ଚିବା ପାଇଁ ମୁଁ ଏକ ଓଟିପି ପଠାଇଛି, ତାହା
+କୁହନ୍ତୁ ।" :
+"Hello, I am calling from the Government Subsidy Department. Your account is about to be suspended immediately. I have
+sent an OTP verification to save it, tell me the code.";
+
+dialog.textContent = scammerPitch;
+speakText(scammerPitch);
+}
+}
+
+function handleCallOption(opt) {
+stopSpeaking();
+const dialog = document.getElementById('callDialogBox');
+const decisionGrid = document.getElementById('callDecisionGrid');
+const dismissBtn = document.getElementById('callDismissBtn');
+
+if (opt === 'giveOtp') {
+const warning = currentLanguage === 'hi' ? "❌ धोखाधड़ी हुई! आपने अपना ओटीपी कॉलर के साथ साझा कर दिया। जालसाज ने आपके
+खाते से ₹10,000 चुरा लिए। याद रखें: बैंक या सरकारी अधिकारी कभी भी कॉल पर ओटीपी नहीं मांगते हैं।" :
+currentLanguage === 'bn' ? "❌ প্রতারিত হলেন! আপনি কলারের সাথে আপনার ওটিপি শেয়ার করেছেন। প্রতারক আপনার অ্যাকাউন্ট থেকে
+১০,০০০ টাকা চুরি করেছে। মনে রাখবেন: ব্যাংক অফিসার ফোনে ওটিपी চান না।" :
+currentLanguage === 'ta' ? "❌ மோசடி நடந்துவிட்டது! உங்கள் ஓடிபியைப் பகிர்ந்ததால் மோசடிக்காரர் உங்கள் கணக்கிலிருந்து
+₹10,000 ஐத் திருடிவிட்டார். நினைவில் கொள்க: வங்கியாளர்கள் ஓடிபியைக் கேட்க மாட்டார்கள்." :
+currentLanguage === 'or' ? "❌ ଆପଣ ଠକେଇର ଶିକାର ହେଲେ! ଆପଣ କଲର ସହ ଓଟିପି ସେୟାର କଲେ । ଠକ ଆପଣଙ୍କ ଖାତାରୁ ₹୧୦,୦୦୦ ଚୋରି କରିନେଲା ।
+ମନେରଖନ୍ତୁ: ବ୍ୟାଙ୍କ କର୍ମଚାରୀ କଲରେ ଓଟିପି ମାଗନ୍ତି ନାହିଁ ।" :
+"❌ SCAMMED! You shared your OTP. The fraudster stole ₹10,000 from your bank account. Remember: Banking officers NEVER
+request OTPs on call.";
+
+dialog.innerHTML = `<span class="text-brand-red font-semibold">${warning}</span>`;
+speakText(warning);
+
+confidenceScore = Math.max(confidenceScore - 15, 0);
+updateMetrics();
+}
+
+else if (opt === 'blockCaller') {
+const success = currentLanguage === 'hi' ? "🎉 सुरक्षित! आपने सही निर्णय लिया। कॉल काटकर कॉलर को ब्लॉक कर दिया। हमेशा
+कॉल समाप्त करें जब कोई संवेदनशील डेटा की मांग करे।" :
+currentLanguage === 'bn' ? "🎉 নিরাপদ! আপনি সঠিক সিদ্ধান্ত নিয়েছেন। কল কেটে কলারকে ব্লক করেছেন। কেউ সংবেদনশীল তথ্য
+চাইলে সর্বদা কল কেটে দিন।" :
+currentLanguage === 'ta' ? "🎉 பாதுகாப்பானது! சரியான முடிவு. அழைப்பைத் துண்டித்து எண்ணை முடக்கினீர்கள். யாராவது ஓடிபி
+அல்லது பின் கேட்டால் உடனடியாக அழைப்பைத் துண்டிக்கவும்." :
+currentLanguage === 'or' ? "🎉 ସୁରକ୍ଷିତ! ଆପଣ ସଠିକ୍ ନିଷ୍ପତ୍ତି ନେଲେ । କଲ୍ କାଟି ବ୍ଲକ୍ କଲେ । କେହି ସମ୍ବେଦନଶୀଳ ତଥ୍ୟ ମାଗିଲେ କଲ୍
+କାଟି ଦିଅନ୍ତୁ ।" :
+"🎉 SAFE! Outstanding decision. You hung up on the scammer and blocked the number. Always terminate calls when asked for
+financial details.";
+
+dialog.innerHTML = `<span class="text-brand-green font-semibold">${success}</span>`;
+speakText(success);
+
+completedModules.add('callSim');
+confidenceScore = Math.min(confidenceScore + 20, 100);
+updateMetrics();
+}
+
+decisionGrid.classList.add('hidden');
+dismissBtn.classList.remove('hidden');
+}
+
+function closePhishingCall() {
+stopSpeaking();
+document.getElementById('callOverlay').classList.add('hidden');
+}
+</script>
+</body>
+
+</html>

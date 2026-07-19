@@ -1,0 +1,148 @@
+/* 
+  Custom styles for Spice Sakhi Digital Literacy Assistant.
+  Includes custom keyframes, scrollbar styles, glassmorphism, high contrast accessibility,
+  large text options, and reduced motion overrides.
+*/
+
+/* Custom animations & keyframes */
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+.pulse-ring-active {
+  animation: pulse-ring 2s infinite ease-out;
+}
+
+@keyframes phone-ring {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  10%, 30%, 50%, 70%, 90% { transform: rotate(-5deg) scale(1.03); }
+  20%, 40%, 60%, 80% { transform: rotate(5deg) scale(1.03); }
+}
+.phone-ring-active {
+  animation: phone-ring 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse-wave {
+  0%, 100% { height: 4px; }
+  50% { height: 24px; }
+}
+.bar-1 { animation: pulse-wave 0.6s infinite ease-in-out 0.1s; }
+.bar-2 { animation: pulse-wave 0.6s infinite ease-in-out 0.2s; }
+.bar-3 { animation: pulse-wave 0.6s infinite ease-in-out 0.3s; }
+.bar-4 { animation: pulse-wave 0.6s infinite ease-in-out 0.4s; }
+.bar-5 { animation: pulse-wave 0.6s infinite ease-in-out 0.5s; }
+
+/* Loading skeletons */
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(30, 47, 77, 0.4) 25%, rgba(30, 47, 77, 0.7) 37%, rgba(30, 47, 77, 0.4) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+}
+
+/* Scrollbars hiding */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.glass-card {
+  background: rgba(17, 30, 53, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 47, 77, 0.6);
+}
+
+/* Accessibility: Large Text Mode */
+.large-text {
+  font-size: 1.15rem !important;
+}
+.large-text h1 {
+  font-size: 2.75rem !important;
+}
+.large-text h2 {
+  font-size: 2.25rem !important;
+}
+.large-text h3 {
+  font-size: 1.75rem !important;
+}
+.large-text h4, .large-text button, .large-text select, .large-text input {
+  font-size: 1.05rem !important;
+}
+.large-text p, .large-text span, .large-text label, .large-text li {
+  font-size: 0.95rem !important;
+  line-height: 1.6 !important;
+}
+
+/* Accessibility: High Contrast Mode */
+.high-contrast {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+.high-contrast body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+.high-contrast .bg-brand-dark, 
+.high-contrast .bg-slate-950,
+.high-contrast .bg-slate-900,
+.high-contrast .bg-brand-navy,
+.high-contrast .bg-brand-card {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+.high-contrast .border,
+.high-contrast .border-brand-border {
+  border-color: #ffffff !important;
+  border-width: 1.5px !important;
+}
+.high-contrast text-slate-400,
+.high-contrast .text-slate-400,
+.high-contrast .text-brand-slate {
+  color: #ffff00 !important; /* high contrast yellow */
+}
+.high-contrast .text-brand-orange,
+.high-contrast .text-brand-green,
+.high-contrast .text-brand-red {
+  color: #ffff00 !important;
+}
+.high-contrast button {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+.high-contrast button:hover {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+.high-contrast select, .high-contrast input {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+/* Accessibility: Reduced Motion */
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+.reduced-motion .pulse-ring-active,
+.reduced-motion .phone-ring-active {
+  animation: none !important;
+}
+
+/* Toast animations */
+@keyframes toast-in-out {
+  0% { transform: translateY(1rem); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
